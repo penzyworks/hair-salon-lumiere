@@ -1,8 +1,21 @@
 name: Deploy to GitHub Pages
 
+
 on:
   push:
-    branches: [ main ] # または master
+    branches: [ main ]
+
+  # microCMSから公開通知を受け取る
+  repository_dispatch:
+    types: [microcms_build]
+
+  # GitHubから手動実行する
+  workflow_dispatch:
+
+  # 毎月1日、日本時間の午前9時に実行
+  schedule:
+    - cron: '0 0 1 * *'
+
 
 permissions:
   contents: read
