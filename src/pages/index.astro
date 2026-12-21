@@ -107,67 +107,107 @@ const commonData = await client.get({
 }).then(res => res.contents[0]).catch(() => null);
 
 
-// --- 1. カレンダー用の日付準備とmicroCMS（commonData）からの例外データ解析 ---
+
+// --- 1. カレンダー用の日付準備 ---
 const today = new Date();
 const year = today.getFullYear();
 const month = today.getMonth() + 1;
 
+// 曜日対応
+const weekdayChars = '日月火水木金土';
+
+// --- 2. microCMSから通常の定休日を取得 ---
+const closedDaysText = String(commonData?.closedDays ?? '')
+  .replace(/<[^>]*>/g, ' ');
+
+// 毎週の定休日を取得（例：毎週火曜日）
+const weeklyClosed = new Set(
+  [...closedDaysText.matchAll(/毎週\s*([日月火水木金土])曜日/g)]
+    .map(match => weekdayChars.indexOf(match[1]))
+);
+
+// 第○曜日の定休日を取得（例：第2・第3月曜日）
+const nthClosed = [];
+
+for (const match of closedDaysText.matchAll(
+  /((?:第[0-9０-９]+[・、,，]?\s*)+)([日月火水木金土])曜日/g
+)) {
+  const weekday = weekdayChars.indexOf(match[2]);
+
+  const nths = [...match[1].matchAll(/第([0-9０-９]+)/g)]
+    .map(item => Number(item[1].replace(/[０-９]/g,
+      char => String(char.charCodeAt(0) - 0xFEE0)
+    )));
+
+  nthClosed.push({ weekday, nths });
+}
+
+// --- 3. microCMSから臨時休業・臨時営業を取得 ---
 const exceptionMap = {};
 
 if (commonData?.calendarExceptions) {
-  const rawHtml = commonData.calendarExceptions;
-  
-  // 修正：ハイフン・スラッシュだけでなく「2026年10月5日」のような書き方にも対応する正規表現
-  const regex = /(\d{4})[年/-](\d{1,2})[月/-](\d{1,2})日?[^\d<]*([^<]*)/g;
+  const rawText = String(commonData.calendarExceptions)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li)>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ');
+
+  const regex = /(\d{4})\s*[年/-]\s*(\d{1,2})\s*[月/-]\s*(\d{1,2})\s*日?\s*([^\n]*)/g;
+
   let match;
 
-  while ((match = regex.exec(rawHtml)) !== null) {
-    const y = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    const d = parseInt(match[3], 10);
+  while ((match = regex.exec(rawText)) !== null) {
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    const d = Number(match[3]);
     const text = match[4].trim();
-    
-    // 今月（当月）のデータに絞る
+
     if (y === year && m === month) {
-      const isOff = !text.includes('営業'); 
-      
+      const isOpen = text.includes('営業') && !text.includes('休業');
+
       exceptionMap[d] = {
-        type: isOff ? 'off' : 'open',
+        type: isOpen ? 'open' : 'off',
         title: text
       };
     }
   }
 }
 
-// --- 2. カレンダーの自動生成ロジック（例外対応版） ---
+// --- 4. カレンダー自動生成 ---
 const firstDayIndex = new Date(year, month - 1, 1).getDay();
 const lastDayDate = new Date(year, month, 0).getDate();
 
 const calendarRows = [];
 let daysInWeek = [];
 
+// 月初の空白
 for (let i = 0; i < firstDayIndex; i++) {
-  daysInWeek.push({ day: '', isOff: false, isCurrentMonth: false });
+  daysInWeek.push({
+    day: '',
+    isOff: false,
+    isCurrentMonth: false
+  });
 }
 
+// 各日付の定休日判定
 for (let d = 1; d <= lastDayDate; d++) {
   const currentLoopDate = new Date(year, month - 1, d);
-  const dayOfWeek = currentLoopDate.getDay(); 
-  const dateNum = currentLoopDate.getDate();
+  const dayOfWeek = currentLoopDate.getDay();
 
-  // 月曜日(1)の場合、何回目の月曜日かを計算する（例: 1〜7日は第1、8〜14日は第2...）
-  const weekNumber = Math.ceil(dateNum / 7);
+  // 毎週の定休日
+  let isOffDay = weeklyClosed.has(dayOfWeek);
 
-  // 基本の定休日判定：毎週月曜日(1) を定休日とする
-  let isOffDay = (dayOfWeek === 1); 
+  // 第○曜日の定休日
+  if (nthClosed.some(item =>
+    item.weekday === dayOfWeek &&
+    item.nths.includes(Math.ceil(d / 7))
+  )) {
+    isOffDay = true;
+  }
 
-  // microCMSから取得した例外データ（臨時休業・臨時営業）があれば上書き
+  // 臨時休業・臨時営業で上書き
   if (exceptionMap[d]) {
-    if (exceptionMap[d].type === 'off') {
-      isOffDay = true;  
-    } else if (exceptionMap[d].type === 'open') {
-      isOffDay = false; 
-    }
+    isOffDay = exceptionMap[d].type === 'off';
   }
 
   daysInWeek.push({
@@ -184,11 +224,16 @@ for (let d = 1; d <= lastDayDate; d++) {
   }
 }
 
-
+// 月末の空白
 if (daysInWeek.length > 0) {
   while (daysInWeek.length < 7) {
-    daysInWeek.push({ day: '', isOff: false, isCurrentMonth: false });
+    daysInWeek.push({
+      day: '',
+      isOff: false,
+      isCurrentMonth: false
+    });
   }
+
   calendarRows.push(daysInWeek);
 }
 
@@ -228,6 +273,7 @@ if (daysInWeek.length > 0) {
       <div class="hero-text-wrap">
         <p class="hero-catch"><Fragment set:html={topPageData?.heroCatch || "髪と心に、<br>上質なニュアンスを。"} /></p>
         <p class="hero-sub">{topPageData?.heroSub || "PRIVATE HAIR SALON"}</p>
+        <p class="hero-sample-note">見本｜美容室sampleサイト</p>
       </div>
 
       <div class="carousel">

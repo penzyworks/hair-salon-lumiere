@@ -25,7 +25,10 @@ const getLink = (anchor: string, path: string) => {
 
 ---
 
-<header class="header">
+<header class:list={[
+  "header",
+  isHome ? "header-home" : "header-subpage"
+]}>
   <div class="header-inner">
     <h1 class="site-title"><a href={import.meta.env.BASE_URL}>{headerTitle}</a></h1>
     <nav class="nav">

@@ -230,7 +230,7 @@ a {
   font-weight: 600;
   line-height: 1.5;
   margin-bottom: clamp(12px, 2vw, 22px);
-  color: #1a1a1a;
+  color: #2b2b2b;
 }
 
 .hero-sub {
@@ -239,6 +239,17 @@ a {
   letter-spacing: 0.25em;
   color: #b39b72;
   font-weight: 600;
+}
+
+/* ポートフォリオ見本の注記 */
+.hero-sample-note {
+  margin-top: 8px;
+  font-family: "Meiryo", "Yu Gothic", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: #71685d;
 }
 
 .carousel {
@@ -452,14 +463,13 @@ a {
   margin-bottom: 0;
 }
 
-./* 6行まで表示し、それ以上あふれた場合のみ「…」で省略 */
+/* 6行まで表示し、それ以上あふれた場合のみ「…」で省略 */
 .concept-text-clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6; /* ← 4から6に変更 */
+  -webkit-line-clamp: 6;
   overflow: hidden;
-  max-height: 12em;       /* ← 8emから12emに変更（2.0 line-height × 6行分） */
-}
+  max-height: 12em;
 }
 
 /* ボタンエリア */
@@ -757,7 +767,8 @@ a {
 .menu-lead {
   font-size: 0.85rem;
   color: #666666;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+  text-align: center;
 }
 
 .menu-group {
@@ -1373,12 +1384,6 @@ a {
   color: #b39b72;
 }
 
-.footer-info {
-  margin: 10px 0;
-  display: inline-block; /* 全体を中央に綺麗に収めるため */
-  text-align: left;
-}
-
 .footer-info-item {
   display: grid;
   grid-template-columns: 85px 1fr; /* 左側のラベル幅を85px固定、右側を可変に */
@@ -1395,8 +1400,8 @@ a {
 
 .footer-info {
   margin: 10px 0;
-  text-align: left;       /* ① 中継ぎとして内部の文字を左揃えにする */
-  display: inline-block;  /* ② ブロック自体の幅を中身の文字数に合わせる */
+  display: inline-block;
+  text-align: left;
   font-size: 0.82rem;
   color: #a09d98;
   line-height: 1.8;
@@ -1459,12 +1464,7 @@ a {
   .header {
     padding: 15px 20px;
   }
-  
-  .header-inner {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-
+ 
   .nav ul {
     gap: 8px 10px;
     padding: 6px 12px;
@@ -1504,18 +1504,30 @@ a {
   }
 
 }
+
 /* ==========================================
    17. スマートフォン表示レスポンシブ（768px以下）
    ========================================== */
+
 @media (max-width: 768px) {
-  .header { 
-    padding: 12px 15px; 
-    position: relative;
+
+  .header {
+    padding: 12px 15px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    box-sizing: border-box;
   }
 
-  .header-inner { 
-    flex-direction: column; 
-    gap: 10px; 
+  .header-inner {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nav {
+    width: 100%;
   }
 
   .site-title a {
@@ -1523,97 +1535,252 @@ a {
     padding: 4px 16px;
   }
 
-  .nav ul { 
-    gap: 6px 10px;
-    padding: 6px 10px;
+  /* 768px以下：ナビゲーション基本設定 */
+  .nav ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px 6px;
+    padding: 6px 8px;
     width: 100%;
-  }
-
-  .nav-anchor {
-    font-size: 0.75rem;
-    padding: 2px 4px;
-  }
-
-  .nav-btn-main {
-    padding: 4px 12px;
-    font-size: 0.7rem;
-  }
-
-  /* --- メインビジュアル（スマホ横並び・上端揃え） --- */
-  .hero {
-    padding-top: 20px;
-    padding-bottom: 20px;
-    min-height: auto; /* 高さを自動調整にします */
-    
-    /* 💡【重要】flex配置にして、スマホでも縦並びにせず横並びを維持します */
-    display: flex; 
-    flex-direction: row; 
-    
-/* ⬇️ ⭕ 修正後：この1行に変えるだけで、画像の縦の中心に文章が配置されます */
-    align-items: center; 
-    justify-content: space-between;
-    gap: 10px; /* 文章と写真の間のすき間 */
-    padding-left: 20px;
-    padding-right: 20px;
     box-sizing: border-box;
+    justify-content: center;
   }
 
-  .hero-text-wrap {
-    flex: 0 1 40%;
-  width: auto;
-  min-width: 0;
-  padding: 0;
-  z-index: 2;
+   /* 368px以下：文字サイズと余白を縮小 */
+  @media (max-width: 368px) {
+    .nav-anchor {
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      padding: 3px 0;
+    }
+
+    .nav-btn-main {
+      font-size: 0.58rem;
+      letter-spacing: 0;
+      padding: 4px 1px;
+    }
   }
 
-  .hero-catch { 
-    /* スマホの横並びでも文字が溢れないよう、フォントサイズを最適化します */
-    font-size: 1.1rem; 
-    line-height: 1.4;
-    margin-bottom: clamp(10px, 2vw, 16px);
-  }
 
-  .hero-sub {
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
+/* 600px以下：ナビゲーションを4項目＋3項目の2段表示 */
+@media (max-width: 600px) {
+  .nav ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    justify-content: center;
+    justify-items: center;
+    gap: 5px 0;
+    column-gap: 0;
+    padding-left: 0;
+    padding-right: 0;
   }
-
-  .carousel {
-  flex: 0 1 60%;
-  width: auto;
-  min-width: 0;
-  position: relative;
-  top: auto;
-  right: auto;
-  height: clamp(150px, 35vw, 240px);
-  border-radius: 4px;
-  overflow: hidden;
 }
 
-  /* カルーセル内のスライド画像も枠線いっぱいに広げます */
-  .carousel-slides,
-  .slide,
-  .slide img {
+/* 280px以下：ナビゲーションを3段表示 */
+@media (max-width: 280px) {
+  .nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    column-gap: 0;
+    row-gap: 6px;
+    transform: none;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  /* カルーセルの矢印ボタンをスマホのサイズに合わせて少し小さく調整します */
+  /* 7番目のRESERVATIONを中央に配置 */
+  .nav ul li:nth-child(7) {
+    grid-column: 2;
+  }
+}
+
+
+/* 280px以下：3段ナビゲーションに合わせて調整 */
+@media (max-width: 280px) {
+
+.hero .hero-text-wrap {
+  top: 220px !important;
+  bottom: auto;
+  left: 23% !important;
+  width: 65%;
+  padding: 0;
+  transform: none;
+}
+
+.hero .hero-catch {
+  font-size: 0.72rem !important;
+  line-height: 1.3;
+  margin-bottom: 0px;
+}
+
+.hero .hero-sub {
+  font-size: 0.44rem !important;
+}
+
+.hero .hero-sample-note {
+  font-size: 0.42rem !important;
+  margin-top: 0px;
+}
+
   .carousel-arrow {
+    top: 75% !important;
     width: 28px;
     height: 28px;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     line-height: 26px;
   }
 
-  .carousel-arrow.prev { left: 5px; }
-  .carousel-arrow.next { right: 5px; }
-  
-  /* ドットの位置を写真の下部中央に綺麗に収めます */
-  .carousel-dots {
-    bottom: 10px;
+  .carousel-arrow.prev {
+    left: 8px;
   }
+
+  .carousel-arrow.next {
+    right: 8px;
+  }
+}
+
+/* 240px〜221px：文章と左右の矢印の重なりを防止 */
+@media (max-width: 240px) and (min-width: 221px) {
+  .hero .hero-text-wrap {
+    left: 58px !important;
+    width: calc(100% - 75px);
+  }
+}
+
+
+/* 220px以下：ナビゲーションの文字はみ出し対策 */
+@media (max-width: 220px) {
+
+  .nav-anchor {
+    font-size: 0.5rem !important;
+    letter-spacing: 0;
+    padding: 2px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .nav-btn-main {
+    font-size: 0.45rem !important;
+    letter-spacing: 0;
+    padding: 3px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .nav ul li {
+    min-width: 0;
+  }
+}
+
+
+/* --- メインビジュアル：スマホは写真の上に文字を重ねる --- */
+
+.hero {
+  position: relative;
+  display: block;
+  min-height: auto;
+  padding: 20px 15px;
+  box-sizing: border-box;
+}
+
+/* 写真の左側を少し暗くして文字を読みやすくする */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 20px 15px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.00) 0%,
+    rgba(0, 0, 0, 0.00) 55%,
+    transparent 100%
+  );
+  border-radius: 4px;
+}
+
+
+/* 文字を写真の左側に重ねる */
+.hero-text-wrap {
+  position: absolute;
+  top: 58%;
+  bottom: 20px;
+  left: 15px;
+  width: 68%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0 0 5%;
+  box-sizing: border-box;
+  z-index: 2;
+  pointer-events: none;
+}
+
+
+.hero-catch {
+  font-size: clamp(1.15rem, 4.8vw, 2rem);
+  line-height: 1.4;
+  margin-bottom: 12px;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* サブタイトル */
+.hero-sub {
+  font-size: clamp(0.55rem, 2.4vw, 0.8rem);
+  letter-spacing: 0.1em;
+  color: #b39b72;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* サンプル表記 */
+.hero-sample-note {
+  font-size: clamp(0.55rem, 2.2vw, 0.7rem);
+  margin-top: 6px;
+  line-height: 1.5;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* 写真を横幅いっぱいに表示 */
+.carousel {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  flex: none;
+  min-width: 0;
+  height: clamp(260px, 78vw, 420px);
+  border-radius: 4px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* カルーセルの操作ボタンは文字・写真の上に表示 */
+.carousel-arrow,
+.carousel-dots {
+  z-index: 3;
+}
+
+
+/* 451px〜768px：文章と画像切り替えボタンの重なりを防ぐ */
+@media (min-width: 451px) and (max-width: 768px) {
+  .hero-text-wrap {
+    left: 35px;
+    width: 65%;
+    padding-left: 0;
+  }
+
+  .hero-catch {
+    font-size: clamp(1.15rem, 4.2vw, 1.75rem);
+  }
+}
+
 
 
   /* --- コンテンツセクション --- */
@@ -1876,18 +2043,19 @@ a {
 
 
 /* --- MENU（スマホ並び替え・縦並び化） --- */
+@media (max-width: 768px) {
+
+  /* MENU：スマホでは縦並び */
   .menu-container {
     display: flex;
-    flex-direction: column !important; /* 縦一列に並べる */
+    flex-direction: column;
     gap: 0;
   }
 
-  /* 箱の仕切りを解除して要素を対等に並べ替える */
   .menu-content-card {
     display: contents;
   }
 
-  /* 表示順序のコントロール */
   .menu-container .section-en {
     order: 1;
     margin-bottom: 8px;
@@ -1918,71 +2086,38 @@ a {
   .menu-container .menu-btn-wrap {
     order: 6;
     width: 100%;
-    text-align: center; /* スマホでは中央寄せで押しやすく */
+    text-align: center;
   }
 
-  /* 写真の高さ調整 */
   .menu-img {
     height: 260px;
     width: 100%;
     object-fit: cover;
   }
 
-  /* メニュー行のテキスト折り返し・調整 */
   .menu-name {
     font-size: 0.85rem;
-    white-space: normal; /* スマホで品名が長くなった場合に自動折り返し */
+    white-space: normal;
   }
 
   .menu-price {
     font-size: 0.95rem;
   }
-
-
-@media (min-width: 769px) and (max-width: 900px) {
-  .header-inner {
-    flex-direction: column;
-  }
 }
 
 
 /* ==========================================
-   💡【追加】フッターのCONCEPTや各ページを金色にする設定
+   フッターの各ページを金色にする設定
    ========================================== */
-.footer-nav a.active-concept {
-  color: #b39b72;       /* 各ページ共通の美しい金色 */
-  font-weight: 600;     /* ほんの少し文字を太くして視認性を上げます */
-}
-
-.footer-nav a.active-staff {
-  color: #b39b72;       /* 各ページ共通の美しい金色 */
-  font-weight: 600;     /* ほんの少し文字を太くして視認性を上げます */
-}
-
-
-.footer-nav a.active-gallery {
-  color: #b39b72;       /* 各ページ共通の美しい金色 */
-  font-weight: 600;     /* ほんの少し文字を太くして視認性を上げます */
-}
-
-
-.footer-nav a.active-menu {
-  color: #b39b72;       /* 各ページ共通の美しい金色 */
-  font-weight: 600;     /* ほんの少し文字を太くして視認性を上げます */
-}
-
-
+.footer-nav a.active-concept,
+.footer-nav a.active-staff,
+.footer-nav a.active-gallery,
+.footer-nav a.active-menu,
 .footer-nav a.active-reservation {
   color: #b39b72;
   font-weight: 600;
 }
 
-
-/* microCMSのリッチテキスト（menu-lead内）の余白と崩れを補正 */
-.menu-lead {
-  margin-bottom: 24px; /* 下のメニュー一覧との余白 */
-  text-align: center;   /* 中央揃え（デザインに合わせて調整） */
-}
 
 .menu-lead h1,
 .menu-lead h2,
@@ -2007,3 +2142,321 @@ a {
   overflow: hidden;
 }
 
+
+
+/* スマートフォン：メインビジュアルの文章を左寄せ・縦中央に配置 */
+@media (max-width: 768px) {
+  .hero .hero-text-wrap {
+    position: absolute;
+    top: 50%;
+    left: 16%;
+    transform: translateY(-50%);
+    width: 72%;
+    padding: 0;
+    box-sizing: border-box;
+    z-index: 2;
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+
+
+/* スマートフォン：メインビジュアルの文字デザイン */
+@media (max-width: 768px) {
+
+  .hero .hero-catch {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: clamp(1.4rem, 2.3vw, 2rem);
+    line-height: 1.5;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  .hero .hero-sub {
+    color: #e8d1a5;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+}
+
+
+
+/* 419px〜281px：文章と矢印を画面幅に合わせて調整 */
+@media (max-width: 419px) and (min-width: 281px) {
+
+  .hero .hero-text-wrap {
+    top: clamp(165px, 43vw, 175px);
+    bottom: auto;
+    left: 25%;
+    width: 72%;
+    padding: 0;
+    transform: none;
+  }
+
+  .hero .hero-catch {
+    font-size: clamp(0.9rem, 4vw, 1.2rem);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .hero .hero-sub {
+    font-size: clamp(0.5rem, 2.3vw, 0.68rem);
+  }
+
+  .hero .hero-sample-note {
+    font-size: clamp(0.48rem, 2.1vw, 0.62rem);
+  }
+
+  .carousel-arrow {
+    width: clamp(32px, 9vw, 36px);
+    height: clamp(32px, 9vw, 36px);
+    top: clamp(56%, 58vw, 62%);
+  }
+
+  .carousel-arrow.prev {
+    left: 12px;
+  }
+
+  .carousel-arrow.next {
+    right: 12px;
+  }
+}
+
+
+
+/* ==========================================
+   メインビジュアル・ヘッダー レイアウト統一
+   ========================================== */
+
+/* PC：店名とナビゲーションを横並び */
+@media (min-width: 1025px) {
+
+  .header {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1000px, calc(100% - 40px));
+    padding: 0;
+    box-sizing: border-box;
+    z-index: 20;
+  }
+
+  .header-inner {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav ul {
+    justify-content: center;
+    gap: 6px;
+  }
+
+}
+
+/* タブレット・画面幅が狭いPC：店名とナビを縦並び */
+@media (min-width: 769px) and (max-width: 1024px) {
+
+  .header {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    padding: 0;
+    box-sizing: border-box;
+    z-index: 20;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav ul {
+    justify-content: center;
+    gap: 6px 10px;
+  }
+
+}
+
+/* PC・タブレット共通：メイン画像 */
+@media (min-width: 769px) {
+
+  .hero {
+    position: relative;
+    display: block;
+    width: min(1000px, calc(100% - 40px));
+    max-width: 1000px;
+    min-height: 85vh;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .hero .carousel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: auto;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 文字の読みやすさを確保するグラデーション */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.0) 0%,
+      rgba(0, 0, 0, 0.00) 48%,
+      transparent 75%
+    );
+  }
+
+  /* キャッチコピーを画像中央より少し左に配置 */
+  .hero .hero-text-wrap {
+    position: absolute;
+    top: 58%;
+    left: 12%;
+    transform: translateY(-50%);
+    width: 62%;
+    padding: 0 75px 0 20px;
+    box-sizing: border-box;
+    z-index: 2;
+  }
+
+  /* PC・タブレット：メインビジュアルの文字デザイン */
+  .hero .hero-catch {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: clamp(1.4rem, 2.3vw, 2rem);
+    line-height: 1.5;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  .hero .hero-sub {
+    color: #e8d1a5;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  .hero .hero-sample-note {
+    color: #ffffff;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+  }
+
+}
+
+/* 600px〜400px：ナビゲーション・文章・左ボタンの間隔調整 */
+@media (max-width: 600px) and (min-width: 420px) {
+
+  .hero .hero-text-wrap {
+    top: 243px;
+    bottom: auto;
+    left: 120px;
+    width: 68%;
+    transform: translateY(-50%);
+  }
+
+  /* 左右の画像切り替えボタンを少し下げる */
+  .carousel-arrow {
+    top: 58%;
+  }
+
+}
+
+
+/* 220px〜162px：文章と左右の矢印の間隔を調整 */
+@media (max-width: 220px) and (min-width: 162px) {
+
+  .hero .hero-text-wrap {
+    top: 190px !important;
+    left: 60px !important;
+    right: 48px !important;
+    width: auto !important;
+    padding: 0;
+    transform: none;
+    box-sizing: border-box;
+  }
+
+  .hero .hero-catch {
+    font-size: 0.62rem !important;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .hero .hero-sub {
+    font-size: 0.43rem !important;
+  }
+
+  .hero .hero-sample-note {
+    font-size: 0.41rem !important;
+    margin-top: 3px;
+  }
+}
+
+
+
+/* 161px以下：文章をさらに縮小 */
+@media (max-width: 161px) {
+
+  .hero .hero-text-wrap {
+    top: 195px !important;
+    left: 51px !important;
+    right: 42px !important;
+    width: auto !important;
+    padding: 0;
+    transform: none;
+    box-sizing: border-box;
+  }
+
+  .hero .hero-catch {
+    font-size: 0.48rem !important;
+    line-height: 1.25;
+    margin-bottom: 3px;
+  }
+
+  .hero .hero-sub {
+    font-size: 0.36rem !important;
+  }
+
+  .hero .hero-sample-note {
+    font-size: 0.34rem !important;
+    margin-top: 2px;
+  }
+
+  .carousel-arrow {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+    line-height: 22px;
+  }
+
+  .carousel-arrow.prev {
+    left: 5px;
+  }
+
+  .carousel-arrow.next {
+    right: 5px;
+  }
+}
+
+/* ==========================================
+   下層ページ：スマホではヘッダーを通常配置にする
+   ========================================== */
+@media (max-width: 768px) {
+  .header.header-subpage {
+    position: relative;
+  }
+}
